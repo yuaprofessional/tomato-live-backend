@@ -27,6 +27,8 @@ MySQL tables are initialized from `src/main/resources/schema.sql`. Redis GEO sto
 
 ## No-card deployment route
 
+The current demo is hosted at [tomato-live-backend-a2ky.onrender.com](https://tomato-live-backend-a2ky.onrender.com). The interactive API is available at [`/docs`](https://tomato-live-backend-a2ky.onrender.com/docs), and health checks are available at [`/actuator/health`](https://tomato-live-backend-a2ky.onrender.com/actuator/health). The API root requires a bearer token, so opening the root URL directly returns an authorization error by design.
+
 The included [`render.yaml`](render.yaml) prepares the API for a free Render Docker web service. For a no-card setup, use a TiDB Cloud Starter MySQL-compatible database and an Upstash Redis Free database, then add their connection values to the Render service environment:
 
 1. Create a TiDB Cloud Starter instance and copy its JDBC connection details. Set `MYSQL_URL`, `MYSQL_USER`, and `MYSQL_PASSWORD` in Render. Use the JDBC URL TiDB provides, including its required TLS options.
@@ -58,9 +60,9 @@ Webhook signatures are `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw b
 ## Current feature status
 
 - Implemented in source: JWT roles, validation, common error format, order idempotency/state transitions, signed payment webhook, Redis GEO rider positions, 60-second offline handling, queued dispatch worker, timed rider offers, SSE tracking, ETA estimate, evaluator hooks, and tool-grounded support/classification. Set `OPENAI_API_KEY` to enable model-written support phrasing; the no-key fallback is deterministic.
-- Deployment status: the no-card Render/TiDB/Upstash configuration is prepared in `render.yaml` and application environment settings. A public hosted URL still needs to be created and verified before submission.
+- Deployment status: the Render service is live at the URL above, backed by the configured TiDB and Upstash services. Render's free plan can spin down after inactivity, so the first request may take about a minute to wake it.
 - Automated test status: `mvn test` passes 8 unit tests covering webhook signature rejection and valid payment flow, illegal order transition rejection, idempotency header validation, location distance calculations, dispatch retry when no rider is nearby, and rejection of an expired offer. MySQL/Redis integration and true concurrent dispatch race tests remain unrun in this workspace.
-- Local runtime status: MySQL and Redis are running in Docker; the API is running locally on port 8080. Smoke-tested `/actuator/health`, `/docs`, actor fixtures, order creation, signed payment, restaurant status changes, rider location and dispatch offer, rider acceptance, pickup, delivery, order read, grounded support, and opening the SSE tracking stream. All passed. A true multi-worker dispatch race test and hosted deployment check remain outstanding.
+- Local runtime status: MySQL and Redis run in Docker; the API runs locally on port 8080. Smoke-tested `/actuator/health`, `/docs`, actor fixtures, order creation, signed payment, restaurant status changes, rider location and dispatch offer, rider acceptance, pickup, delivery, order read, grounded support, and opening the SSE tracking stream. All passed. A true multi-worker dispatch race test remains outstanding. The hosted `/docs` page is reachable; the full authenticated dispatch flow has not been re-tested against the hosted database.
 
 ## AI usage log
 
