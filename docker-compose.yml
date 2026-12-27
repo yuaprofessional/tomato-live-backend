@@ -6,7 +6,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-tomato}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-tomato_local_only}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_only}
-    ports: ["3307:3306"]
+    ports: ["127.0.0.1:3307:3306"]
     volumes: ["mysql_data:/var/lib/mysql"]
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-local_root_only}"]
@@ -15,7 +15,7 @@ services:
       retries: 30
   redis:
     image: redis:7-alpine
-    ports: ["6379:6379"]
+    ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
